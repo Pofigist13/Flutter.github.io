@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Firebase Users</title>
+</head>
+<body>
+  <h2>Пользователи Firebase</h2>
+
+  <input id="name" placeholder="Введите имя">
+  <button id="add">Добавить</button>
+  <button id="load">Загрузить список</button>
+
+  <p id="result"></p>
+  <ul id="users"></ul>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      addDoc,
+      query,
+      orderBy
+    } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2IWCwefbyL5SAsMD3WoYmxQeHLXxALE8",
+  authDomain: "web1-c7a4f.firebaseapp.com",
+  databaseURL: "https://web1-c7a4f-default-rtdb.firebaseio.com",
+  projectId: "web1-c7a4f",
+  storageBucket: "web1-c7a4f.firebasestorage.app",
+  messagingSenderId: "222435351950",
+  appId: "1:222435351950:web:80a575f83766ae1fd018df",
+  measurementId: "G-VY5W58HQ6J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const usersRef = collection(db, "Users");
+
+    const result = document.getElementById("result");
+    const list = document.getElementById("users");
+
+    // SELECT
+    async function loadUsers() {
+      try {
+        const q = query(usersRef, orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+
+        list.replaceChildren();
+
+        snapshot.forEach(doc => {
+          const li = document.createElement("li");
+          li.textContent = doc.data().usersname;
+          list.appendChild(li);
+        });
+      } catch (error) {
+        result.textContent = "Ошибка: " + error.message;
+      }
+    }
+
+    // INSERT
+    document.getElementById("add").onclick = async () => {
+      const name = document.getElementById("name").value.trim();
+
+      if (!name) {
+        result.textContent = "Введите имя";
+        return;
+      }
+
+      try {
+        await addDoc(usersRef, {
+          usersname: name,
+          createdAt: new Date()
+        });
+
+        result.textContent = "Успешно добавлено!";
+        document.getElementById("name").value = "";
+
+        // Обновление только после собственного INSERT
+        await loadUsers();
+      } catch (error) {
+        result.textContent = "Ошибка: " + error.message;
+      }
+    };
+
+    document.getElementById("load").onclick = loadUsers;
+
+    loadUsers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Supabase Users</title>
+</head>
+<body>
+  <h2>Пользователи Supabase</h2>
+
+  <input id="name" placeholder="Введите имя">
+  <button id="add">Добавить</button>
+  <button id="load">Загрузить список</button>
+
+  <p id="result"></p>
+  <ul id="users"></ul>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const db = window.supabase.createClient(
+      "https://rhextvuwitxmokwajwie.supabase.co",
+      "sb_publishable_1WRrq_iFaw7fNMUw3KIEuw_o-dL8pjj"
+    );
+
+    const result = document.getElementById("result");
+    const list = document.getElementById("users");
+
+    // SELECT
+    async function loadUsers() {
+      const { data, error } = await db
+        .from("Users")
+        .select("*");
+
+      if (error) {
+        result.textContent = "Ошибка: " + error.message;
+        return;
+      }
+
+      list.replaceChildren();
+
+      data.forEach(user => {
+        const li = document.createElement("li");
+        li.textContent = user.usersname;
+        list.appendChild(li);
+      });
+    }
+
+    // INSERT
+    document.getElementById("add").onclick = async () => {
+      const name = document.getElementById("name").value.trim();
+
+      if (!name) {
+        result.textContent = "Введите имя";
+        return;
+      }
+
+      const { error } = await db
+        .from("Users")
+        .insert({ usersname: name });
+
+      if (error) {
+        result.textContent = "Ошибка: " + error.message;
+        return;
+      }
+
+      result.textContent = "Успешно добавлено!";
+      document.getElementById("name").value = "";
+
+      // Обновляем список вручную после INSERT
+      await loadUsers();
+    };
+
+    document.getElementById("load").onclick = loadUsers;
+
+    loadUsers();
+  </script>
+</body>
+</html>
