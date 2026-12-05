@@ -45,13 +45,15 @@ jobs:
           channel: 'stable'
           
       - name: Create Flutter project
-        run: flutter create .
+        run: flutter create --project-name my_app .
+
       - name: Install dependencies
         run: flutter pub get
 
       # 2. Собираем Web-версию для GitHub Pages
       - name: Build Flutter Web
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+        run: flutter build web --release
+
 
       # 3. Собираем мобильный APK
       - name: Build APK
