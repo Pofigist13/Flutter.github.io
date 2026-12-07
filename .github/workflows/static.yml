@@ -34,19 +34,21 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          cache: true # Кэширование ускорит последующие сборки
+          cache: true
 
-      # Если в репозитории нет системных папок (android, web, pubspec.yaml), 
-      # раскомментируйте строку ниже:
-      # - name: Create Flutter project
-      #   run: flutter create --project-name my_app .
+      # Автоматически создаст структуру Flutter, если в репозитории её нет
+      - name: Initialize Flutter project if missing
+        run: |
+          if [ ! -f "pubspec.yaml" ]; then
+            flutter create --project-name my_app .
+          fi
 
       - name: Install dependencies
         run: flutter pub get
 
-      # Указываем имя репозитория для корректной работы путей на GitHub Pages
+      # Имя репозитория для base-href подставится автоматически
       - name: Build Flutter Web
-        run: flutter build web --release --base-href "/YOUR_REPO_NAME/"
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
 
       - name: Build APK
         run: flutter build apk --release
